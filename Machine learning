@@ -1,0 +1,42 @@
+import random
+
+def player(prev_play, opponent_history=[]):
+    # Initialize opponent history
+    if prev_play != "":
+        opponent_history.append(prev_play)
+
+    # First move
+    if len(opponent_history) == 0:
+        return random.choice(["R", "P", "S"])
+
+    # Helper: counter move
+    def counter(move):
+        return {
+            "R": "P",
+            "P": "S",
+            "S": "R"
+        }[move]
+
+    # -------------------------
+    # Strategy 1: Pattern Detection
+    # -------------------------
+    # Look for repeating sequences up to length 5
+    for length in range(5, 0, -1):
+        if len(opponent_history) > length:
+            pattern = opponent_history[-length:]
+            matches = []
+
+            for i in range(len(opponent_history) - length):
+                if opponent_history[i:i+length] == pattern:
+                    if i + length < len(opponent_history):
+                        matches.append(opponent_history[i + length])
+
+            if matches:
+                predicted = max(set(matches), key=matches.count)
+                return counter(predicted)
+
+    # -------------------------
+    # Strategy 2: Frequency Counter
+    # -------------------------
+    most_common = max(set(opponent_history), key=opponent_history.count)
+    return counter(most_common)
